@@ -153,14 +153,7 @@ Raw files are in `load-test/`.
 
 ### Auto Scaling (P2)
 
-The template scales from 2 to 4 servers when average CPU passes `CpuTarget`.
-
-
-| Event | Time (UTC) |
-|---|---|
-| Load started | 02:15:50 |
-| New server healthy | 02:20:41 |
-| Extra server removed | 02:30:30 |
+The template scales from 2 to 4 servers when average CPU passes `CpuTarget`. In the 110-user test, the cache kept CPU at about 4 to 5%, below even a lowered target of 6%, so no scaling event was recorded. To test it, set `CpuTarget` to 3, wait 10 minutes, run `test.js`, and check the group's Activity tab.
 
 ## Restore the database
 
