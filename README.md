@@ -39,11 +39,11 @@ A PHP and MySQL website that serves global development statistics. This reposito
 
 | Name | Inbound rule | Source |
 |---|---|---|
-| ALB-SG | HTTP 80 | 0.0.0.0/0 |
-| Web-SG | HTTP 80 | ALB-SG |
-| DB-SG | MySQL 3306 | Web-SG |
+| ALBSG | HTTP 80, HTTPS 443 | 0.0.0.0/0 |
+| Inventory-App (web servers) | HTTP 80, HTTPS 443 | ALBSG |
+| ExampleDB-SG | MySQL 3306 | Inventory-App |
 
-The template calls the web security group `Inventory-App`, which is its name in the lab.
+Port 443 is allowed but not used, because the site is HTTP only.
 
 No SSH port is open. Administrators connect with Session Manager.
 
@@ -53,14 +53,14 @@ Create an RDS for MySQL instance:
 
 - Identifier `countries`, db.t3.micro, 20 GB, Single-AZ
 - Username `admin`, password managed in AWS Secrets Manager
-- Project VPC, database subnets, DB-SG, public access off
+- Project VPC, database subnets, ExampleDB-SG, public access off
 - Initial database name `countries`
 - Encryption on, automated backups on
 
 ### 4. Load balancer
 
 1. Create a target group `web-tg`: type Instances, HTTP 80. Do not register any targets.
-2. Create an internet-facing Application Load Balancer in the public subnets with ALB-SG. Forward HTTP 80 to `web-tg`.
+2. Create an internet-facing Application Load Balancer in the public subnets with ALBSG. Forward HTTP 80 to `web-tg`.
 
 ### 5. Import the data
 
@@ -165,7 +165,7 @@ The template scales from 2 to 4 servers when average CPU passes `CpuTarget`.
 
 ## Restore the database
 
-1. RDS, Actions, Restore to point in time, latest restorable time. Use the same subnets and DB-SG.
+1. RDS, Actions, Restore to point in time, latest restorable time. Use the same subnets and ExampleDB-SG.
 2. When the copy is available, update the CloudFormation stack with the new `DbEndpoint`. Then start an instance refresh on the Auto Scaling group, so new servers pick it up.
 3. Run a query on the website.
 4. Switch back to the original endpoint and delete the copy.
