@@ -155,13 +155,12 @@ Raw files are in `load-test/`.
 
 The template scales from 2 to 4 servers when average CPU passes `CpuTarget`.
 
-[PLACEHOLDER: add `screenshots/asg-activity.png` (server added, then removed by the scaling policy) and `screenshots/asg-cpu-graph.png`]
 
 | Event | Time (UTC) |
 |---|---|
-| Load started | [PLACEHOLDER] |
-| New server healthy | [PLACEHOLDER] |
-| Extra server removed | [PLACEHOLDER] |
+| Load started | 02:15:50 |
+| New server healthy | 02:21:41 |
+| Extra server removed | 02:25:30 |
 
 ## Restore the database
 
