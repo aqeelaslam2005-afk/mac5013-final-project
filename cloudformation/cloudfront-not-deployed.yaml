@@ -1,0 +1,47 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: MAC5013 HTTPS for users with CloudFront. Designed, not deployed - the lab blocks cloudfront:CreateDistribution
+
+Parameters:
+  AlbDnsName:
+    Type: String
+    Description: DNS name of the load balancer, without http://
+  OwnerName:
+    Type: String
+    Description: Your name, used in the Owner tag
+
+Resources:
+  Distribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: MAC5013 HTTPS front end
+        HttpVersion: http2
+        PriceClass: PriceClass_All
+        Origins:
+          - Id: web-alb
+            DomainName: !Ref AlbDnsName
+            CustomOriginConfig:
+              # The load balancer has no certificate, so this hop stays HTTP
+              OriginProtocolPolicy: http-only
+              HTTPPort: 80
+        DefaultCacheBehavior:
+          TargetOriginId: web-alb
+          # Users who type http:// are sent to https://
+          ViewerProtocolPolicy: redirect-to-https
+          # The query form uses POST, so all methods must be allowed
+          AllowedMethods: [GET, HEAD, OPTIONS, PUT, PATCH, POST, DELETE]
+          # AWS managed policy CachingDisabled. The web servers do the caching
+          CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+          # AWS managed policy AllViewerExceptHostHeader
+          OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac
+        ViewerCertificate:
+          CloudFrontDefaultCertificate: true
+      Tags:
+        - { Key: Project, Value: MAC5013 }
+        - { Key: Owner, Value: !Ref OwnerName }
+        - { Key: Environment, Value: Revised }
+
+Outputs:
+  HttpsUrl:
+    Value: !Sub https://${Distribution.DomainName}
