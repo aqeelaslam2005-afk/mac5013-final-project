@@ -159,8 +159,8 @@ The template scales from 2 to 4 servers when average CPU passes `CpuTarget`.
 | Event | Time (UTC) |
 |---|---|
 | Load started | 02:15:50 |
-| New server healthy | 02:21:41 |
-| Extra server removed | 02:25:30 |
+| New server healthy | 02:20:41 |
+| Extra server removed | 02:30:30 |
 
 ## Restore the database
 
